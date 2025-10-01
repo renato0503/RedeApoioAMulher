@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rede de Apoio à Mulher – demonstração</title>
+  <style>
+    :root {
+      --bg:#0b1020; --fg:#e8ecf3; --muted:#9fb0c3; --accent:#7c3aed; --accent-2:#22d3ee; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --card:#0f172a; --border:rgba(255,255,255,.08);
+      --shadow:0 6px 18px rgba(2,6,23,.35), inset 0 1px 0 rgba(255,255,255,.02);
+      --radius:16px;
+    }
+    [data-theme="claro"]{
+      --bg:#f8fafc; --fg:#0f172a; --muted:#475569; --accent:#6d28d9; --accent-2:#0891b2; --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --card:#ffffff; --border:rgba(15,23,42,.08);
+      --shadow:0 6px 18px rgba(15,23,42,.12), inset 0 1px 0 rgba(255,255,255,.8);
+    }
+
+    @media (prefers-color-scheme: light){ :root:not([data-theme]){ filter:none; } }
+
+    html,body{ height:100%; margin:0; background:var(--bg); color:var(--fg); font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu; letter-spacing:.1px; }
+    a{ color:var(--accent-2); text-decoration:none; }
+
+    header{ position:sticky; top:0; z-index:50; backdrop-filter:saturate(140%) blur(10px); background:linear-gradient(180deg, rgba(2,6,23,.72), rgba(2,6,23,.35)); border-bottom:1px solid var(--border); }
+    .nav{ display:flex; align-items:center; gap:.5rem; padding:.9rem 1rem; overflow:auto; }
+    .brand{ font-weight:800; white-space:nowrap; letter-spacing:.2px; background:linear-gradient(90deg, var(--accent), var(--accent-2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .nav a{ padding:.5rem .8rem; border-radius:12px; white-space:nowrap; transition:background .2s, color .2s; color:var(--fg); opacity:.92; }
+    .nav a:hover{ background:rgba(255,255,255,.08); }
+    .nav a.active{ background:var(--accent-2); color:#001117; font-weight:700; }
+
+    main{ max-width:1200px; margin:0 auto; padding:1rem; }
+
+    .grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:1.1rem; }
+    .card{ background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:1.1rem; box-shadow:var(--shadow); position:relative; }
+    .card h3{ margin:.2rem 0 .7rem 0; font-size:1.08rem; font-weight:700; }
+    .row{ display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+
+    button, .btn{ --padY:.7rem; --padX:1rem; background:linear-gradient(180deg, var(--accent-2), var(--accent)); color:#031018; border:0; padding:var(--padY) var(--padX); border-radius:14px; font-weight:800; cursor:pointer; letter-spacing:.2px; box-shadow:0 6px 14px rgba(124,58,237,.32); transition:transform .06s ease, filter .2s ease; }
+    button.secondary, .btn.secondary{ background:transparent; color:var(--fg); border:1px solid var(--border); box-shadow:none; }
+    button.danger{ background:linear-gradient(180deg, #fb7185, var(--danger)); color:#fff; }
+    button.ok{ background:linear-gradient(180deg, #34d399, var(--ok)); color:#042016; }
+    button.warn{ background:linear-gradient(180deg, #fbbf24, var(--warn)); color:#1a1000; }
+    button:active, .btn:active{ transform:translateY(1px); }
+    button:focus-visible, .btn:focus-visible{ outline:2px solid var(--accent-2); outline-offset:2px; }
+
+    input, select, textarea{ width:100%; padding:.7rem .8rem; border-radius:12px; border:1px solid var(--border); background:rgba(255,255,255,.02); color:var(--fg); }
+    label{ font-size:.92rem; color:var(--muted); display:block; margin-bottom:.35rem; }
+    .muted{ color:var(--muted); font-size:.93rem; }
+    .hidden{ display:none !important; }
+
+    footer{ position:sticky; bottom:0; border-top:1px solid var(--border); margin-top:2rem; padding:1rem; font-size:.93rem; color:var(--muted); display:flex; gap:1rem; flex-wrap:wrap; align-items:center; justify-content:space-between; background:linear-gradient(0deg, rgba(2,6,23,.72), rgba(2,6,23,.35)); backdrop-filter:saturate(140%) blur(10px); }
+
+    .badges{ display:flex; gap:.6rem; flex-wrap:wrap; }
+    .chip{ display:inline-flex; align-items:center; gap:.4rem; padding:.45rem .75rem; border-radius:999px; border:1px solid var(--border); cursor:pointer; user-select:none; transition:background .15s; }
+    .chip.active{ background:var(--accent-2); color:#001117; border-color:transparent; }
+
+    .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-size:.92rem; }
+    .table{ width:100%; border-collapse:collapse; }
+    .table th, .table td{ border-bottom:1px solid var(--border); padding:.6rem .5rem; text-align:left; }
+    .stack{ display:flex; flex-direction:column; gap:.7rem; }
+
+    .fab{ position:fixed; right:16px; bottom:86px; z-index:60; width:56px; height:56px; border-radius:50%; display:grid; place-items:center; box-shadow:0 10px 20px rgba(2,6,23,.45); }
+
+    /* Barra inferior para mobile */
+    .tabbar{ position:fixed; bottom:0; left:0; right:0; z-index:55; display:none; grid-template-columns:repeat(5,1fr); gap:.25rem; padding:.4rem .5rem; background:linear-gradient(180deg, rgba(2,6,23,.72), rgba(2,6,23,.92)); backdrop-filter:blur(10px); border-top:1px solid var(--border); }
+    .tabbar a{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.2rem; padding:.5rem .2rem; color:var(--muted); font-size:.78rem; border-radius:10px; }
+    .tabbar a.active{ color:var(--fg); background:rgba(255,255,255,.06); }
+
+    @media (max-width: 900px){
+      main{ padding:1rem .85rem 6.5rem; }
+      .tabbar{ display:grid; }
+      header .nav span.muted{ display:none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav" id="nav">
+      <span class="brand">Rede de Apoio à Mulher</span>
+      <a href="#/Inicio">Painel</a>
+      <a href="#/Emergencia">SOS</a>
+      <a href="#/Direitos">Orientação Legal</a>
+      <a href="#/MapaApoio">Locais Seguros</a>
+      <a href="#/Ajuda">Aprenda e Apoio</a>
+      <a href="#/Perfil">Meu Espaço</a>
+      <a href="#/Configuracoes">Preferências</a>
+      <span class="muted" style="margin-left:auto">proteção, informação e conexão em um só lugar</span>
+    </nav>
+  </header>
+
+  <main id="app"></main>
+
+  <!-- Acesso rápido em telas pequenas -->
+  <a class="btn fab" href="#/Emergencia" title="SOS">⚡</a>
+
+  <nav class="tabbar" id="tabbar">
+    <a href="#/Inicio">🏠<span>Painel</span></a>
+    <a href="#/MapaApoio">🗺️<span>Locais</span></a>
+    <a href="#/Emergencia">⚡<span>SOS</span></a>
+    <a href="#/Direitos">📚<span>Legal</span></a>
+    <a href="#/Perfil">👤<span>Meu Espaço</span></a>
+  </nav>
+
+  <footer>
+    <div class="badges">
+      <a href="#/Privacidade">Privacidade</a>
+      <a href="#/Termos">Termos</a>
+      <a href="tel:190" class="mono">tel 190</a>
+    </div>
+    <div class="muted">Demo em HTML único. Dados ficam no dispositivo.</div>
+  </footer>
+
+  <script>
+    // Utilidades simples
+    const $ = (sel, el=document) => el.querySelector(sel);
+    const $$ = (sel, el=document) => [...el.querySelectorAll(sel)];
+
+    // Persistência local
+    const store = {
+      get: (k, def) => { try { return JSON.parse(localStorage.getItem(k)) ?? def; } catch { return def; } },
+      set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
+      del: (k) => localStorage.removeItem(k),
+      clear: () => localStorage.clear(),
+      export: () => JSON.stringify(localStorage, null, 2)
+    };
+
+    // Estado global simples
+    const state = {
+      theme: store.get('theme', 'escuro'),
+      fontScale: store.get('fontScale', 1),
+      lang: store.get('lang', 'pt'),
+      contacts: store.get('contacts', []),
+      savedPlaces: store.get('savedPlaces', []),
+      profile: store.get('profile', { nome: '', email: '', telefone: '' }),
+      media: { recorder:null, chunks:[], recording:false },
+      map: { filter:'todos', radius:5 },
+    };
+
+    function applyTheme(){
+      document.documentElement.dataset.theme = state.theme === 'claro' ? 'claro' : '';
+    }
+    function applyFont(){ document.documentElement.style.fontSize = (16*state.fontScale)+ 'px'; }
+
+    applyTheme();
+    applyFont();
+
+    // Router por hash
+    const routes = {
+      '/Inicio': viewInicio,
+      '/Emergencia': viewSOS,
+      '/Direitos': viewDireitos,
+      '/MapaApoio': viewMapa,
+      '/Ajuda': viewAjuda,
+      '/Perfil': viewPerfil,
+      '/Configuracoes': viewConfig,
+      '/Privacidade': viewPrivacidade,
+      '/Termos': viewTermos,
+      '/Autoavaliacao': viewAuto,
+      '/GuiaProtetivas': viewGuia,
+      // Sub-rotas didáticas
+      '/Ajuda/PedirAjuda': () => viewConteudo('Como pedir ajuda', 'Passos objetivos, mensagens curtas, priorizando segurança.'),
+      '/Ajuda/BO': () => viewConteudo('Como registrar boletim de ocorrência', 'Orientações claras sobre registro, documentos e endereço da unidade.'),
+      '/Ajuda/Provas': () => viewConteudo('Como coletar provas', 'Dicas de preservação de evidências, armazenamento e integridade.'),
+    };
+
+    function setActiveNav(){
+      const h = location.hash.replace('#','');
+      $$('#nav a').forEach(a=> a.classList.toggle('active', a.getAttribute('href') === '#'+h));
+      $$('#tabbar a').forEach(a=> a.classList.toggle('active', a.getAttribute('href') === '#'+h));
+    }
+
+    function navigate(path){ location.hash = path; }
+
+    window.addEventListener('hashchange', render);
+    if(!location.hash) location.hash = '/Inicio';
+    render();
+
+    function render(){
+      setActiveNav();
+      const h = location.hash.slice(1).split('?')[0];
+      const query = Object.fromEntries(new URLSearchParams(location.hash.split('?')[1]||''));
+      // preset de filtro vindo do Painel
+      if(h === '/MapaApoio' && query.filter){ state.map.filter = query.filter; }
+      const view = routes[h] || view404;
+      $('#app').innerHTML = view();
+      attachHandlers();
+    }
+
+    // Componentes auxiliares
+    function badge(text){ return `<span class="chip">${text}</span>`; }
+
+    // 1) Painel
+    function viewInicio(){
+      return `
+      <section class="grid">
+        <div class="card">
+          <h3>Atendimento imediato</h3>
+          <p class="muted">Acesso rápido a chamadas e denúncia.</p>
+          <div class="row">
+            <button id="goSOS">➤ Iniciar Atendimento</button>
+            <button id="goDelegacias" class="secondary">➤ Delegacias Próximas</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Orientação Legal</h3>
+          <p class="muted">Direitos e canais oficiais.</p>
+          <div class="row">
+            <a class="btn" href="#/Direitos">Abrir</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Locais Seguros</h3>
+          <p class="muted">Serviços por perto com filtros.</p>
+          <div class="row">
+            <a class="btn" href="#/MapaApoio">Abrir</a>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Aprenda e Apoio</h3>
+          <p class="muted">Conteúdos práticos.</p>
+          <div class="row"><a class="btn" href="#/Ajuda">Abrir</a></div>
+        </div>
+        <div class="card">
+          <h3>Meu Espaço</h3>
+          <p class="muted">Dados e anexos.</p>
+          <div class="row"><a class="btn" href="#/Perfil">Abrir</a></div>
+        </div>
+        <div class="card">
+          <h3>Preferências</h3>
+          <p class="muted">Idioma, tema e fonte.</p>
+          <div class="row"><a class="btn" href="#/Configuracoes">Abrir</a></div>
+        </div>
+      </section>`;
+    }
+
+    // 2) SOS
+    function viewSOS(){
+      return `
+      <section class="grid">
+        <div class="card">
+          <h3>Contatos rápidos</h3>
+          <div class="row">
+            <a class="btn" href="tel:190">LIGUE 190</a>
+            <a class="btn warn" href="tel:180">LIGUE 180</a>
+          </div>
+          <p class="muted">A ligação usa o discador do dispositivo.</p>
+        </div>
+
+        <div class="card">
+          <h3>Gravação local</h3>
+          <div class="row">
+            <button id="recToggle">Iniciar Gravação</button>
+            <button id="recStop" class="secondary">Parar</button>
+            <a id="recDownload" class="btn secondary hidden">Baixar áudio</a>
+          </div>
+          <audio id="player" controls class="spacer hidden"></audio>
+          <p class="muted">Áudio fica no dispositivo. Permissão de microfone é solicitada.</p>
+        </div>
+
+        <div class="card">
+          <h3>Denúncia</h3>
+          <div class="row">
+            <a class="btn" target="_blank" href="https://www.delegaciaonline.pc.gov.br/">Acessar Portal de Denúncia</a>
+            <button id="silentReport" class="secondary">Iniciar Denúncia Silenciosa</button>
+          </div>
+          <div id="silentResult" class="mono muted"></div>
+        </div>
+      </section>`;
+    }
+
+    // 3) Orientação Legal
+    function viewDireitos(){
+      return `
+      <section class="grid">
+        <div class="card">
+          <h3>Autoavaliação</h3>
+          <div class="row"><a class="btn" href="#/Autoavaliacao">Fazer o Teste de Autoavaliação</a></div>
+        </div>
+        <div class="card">
+          <h3>Canais oficiais</h3>
+          <div class="row">
+            <a class="btn warn" href="tel:180">Ligar para 180</a>
+            <a class="btn" href="#/GuiaProtetivas">Guia de Medidas Protetivas</a>
+            <a class="btn" target="_blank" href="https://www.mdh.gov.br/">Denunciar Online</a>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    // 4) Locais Seguros – mock simples
+    const ALL_PLACES = [
+      { id:1, nome:'Delegacia da Mulher – Centro', tipo:'delegacias', dist:2.1 },
+      { id:2, nome:'CRAS – Bairro Norte', tipo:'cras', dist:3.4 },
+      { id:3, nome:'CREAS – Regional Leste', tipo:'creas', dist:4.8 },
+      { id:4, nome:'Hospital Municipal', tipo:'hospitais', dist:1.7 },
+      { id:5, nome:'Delegacia – Setor Sul', tipo:'delegacias', dist:6.2 },
+    ];
+
+    function viewMapa(){
+      const f = state.map.filter;
+      const r = Number(state.map.radius || 5);
+      const list = ALL_PLACES.filter(p => (f==='todos' || p.tipo===f) && p.dist <= r);
+      return `
+      <section class="card">
+        <h3>Busca</h3>
+        <div class="row" style="gap:.75rem">
+          <label>Raio (km)
+            <select id="radius">
+              ${[1,2,5,10,20].map(v=>`<option value="${v}" ${v===r?'selected':''}>${v}</option>`).join('')}
+            </select>
+          </label>
+          <div class="badges">
+            ${['todos','delegacias','cras','creas','hospitais'].map(t => `
+              <span class="chip ${f===t?'active':''}" data-filter="${t}">${t.toUpperCase()}</span>
+            `).join('')}
+          </div>
+          <button id="viewAll" class="secondary">Ver todos</button>
+        </div>
+      </section>
+      <section class="card">
+        <h3>Resultados</h3>
+        ${list.length?`
+          <table class="table">
+            <thead><tr><th>Nome</th><th>Tipo</th><th>Distância</th><th></th></tr></thead>
+            <tbody>
+              ${list.map(p=>`
+                <tr>
+                  <td>${p.nome}</td>
+                  <td>${p.tipo}</td>
+                  <td>${p.dist} km</td>
+                  <td><button class="secondary" data-save="${p.id}">Salvar Local</button></td>
+                </tr>`).join('')}
+            </tbody>
+          </table>
+        `: `<p class="muted">Sem resultados no filtro atual.</p>`}
+      </section>
+      <section class="card">
+        <h3>Salvos</h3>
+        ${state.savedPlaces.length?`
+          <ul>
+            ${state.savedPlaces.map(id=>{
+              const p = ALL_PLACES.find(x=>x.id===id);
+              return `<li class="row" style="justify-content:space-between"><span>${p? p.nome: 'Local'}</span><button class="danger" data-unsave="${id}">Remover</button></li>`;
+            }).join('')}
+          </ul>
+        `: `<p class="muted">Nenhum local salvo.</p>`}
+      </section>`;
+    }
+
+    // 5) Aprenda e Apoio
+    function viewAjuda(){
+      return `
+      <section class="grid">
+        <div class="card">
+          <h3>Como pedir ajuda</h3>
+          <a class="btn" href="#/Ajuda/PedirAjuda">Abrir</a>
+        </div>
+        <div class="card">
+          <h3>Como registrar boletim de ocorrência</h3>
+          <a class="btn" href="#/Ajuda/BO">Abrir</a>
+        </div>
+        <div class="card">
+          <h3>Como coletar provas</h3>
+          <a class="btn" href="#/Ajuda/Provas">Abrir</a>
+        </div>
+        <div class="card">
+          <h3>Aplicativos úteis</h3>
+          <a class="btn" target="_blank" href="https://play.google.com/store">Ver</a>
+        </div>
+      </section>`;
+    }
+
+    // 6) Meu Espaço
+    function viewPerfil(){
+      const p = state.profile;
+      return `
+      <section class="grid">
+        <div class="card">
+          <h3>Perfil</h3>
+          <div class="stack">
+            <label>Nome<input id="pfNome" value="${p.nome||''}" /></label>
+            <label>Email<input id="pfEmail" value="${p.email||''}" /></label>
+            <label>Telefone<input id="pfTel" value="${p.telefone||''}" /></label>
+            <div class="row">
+              <button id="pfSalvar" class="ok">Salvar</button>
+              <button id="pfExportar" class="secondary">Baixar dados</button>
+              <button id="pfExcluir" class="danger">Excluir conta</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Anexar provas</h3>
+          <input type="file" id="upProvas" multiple />
+          <div id="listaProvas" class="mono muted"></div>
+        </div>
+
+        <div class="card">
+          <h3>Contatos de confiança</h3>
+          <div class="row">
+            <input id="ctNome" placeholder="Nome" />
+            <input id="ctTel" placeholder="Telefone" />
+            <button id="ctAdd">Adicionar</button>
+          </div>
+          <div id="ctLista"></div>
+        </div>
+      </section>`;
+    }
+
+    // 7) Preferências
+    function viewConfig(){
+      return `
+      <section class="grid">
+        <div class="card">
+          <h3>Tamanho da fonte</h3>
+          <div class="row">
+            <button id="fontDown" class="secondary">A-</button>
+            <button id="fontUp">A+</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Tema</h3>
+          <div class="row">
+            <button id="temaPadrao" class="secondary">Padrão</button>
+            <button id="temaClaro">Claro</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Idioma</h3>
+          <select id="selLang">
+            <option value="pt" ${state.lang==='pt'?'selected':''}>Português</option>
+            <option value="en" ${state.lang==='en'?'selected':''}>English</option>
+          </select>
+        </div>
+        <div class="card">
+          <h3>Velocidade de mídia</h3>
+          <div class="row">
+            <button class="secondary" data-speed="0.75">0.75x</button>
+            <button class="secondary" data-speed="1">1x</button>
+            <button class="secondary" data-speed="1.25">1.25x</button>
+            <button class="secondary" data-speed="1.5">1.5x</button>
+          </div>
+          <p class="muted">Aplicado a áudios e vídeos desta página.</p>
+        </div>
+        <div class="card">
+          <h3>Política</h3>
+          <div class="row">
+            <a class="btn" href="#/Privacidade">Privacidade</a>
+            <a class="btn" href="#/Termos">Termos</a>
+          </div>
+        </div>
+      </section>`;
+    }
+
+    // 8) Páginas de conteúdo simples
+    function viewPrivacidade(){
+      return `<section class="card"><h3>Privacidade</h3><p class="muted">Esta demonstração armazena dados no dispositivo da usuária. Nenhum envio automático a servidores externos.</p></section>`;
+    }
+    function viewTermos(){
+      return `<section class="card"><h3>Termos</h3><p class="muted">Uso educativo. Adapte para sua política institucional antes de publicar.</p></section>`;
+    }
+    function viewAuto(){
+      return `<section class="card"><h3>Autoavaliação</h3>
+        <form id="autoForm" class="stack">
+          <label>Você se sente em risco imediato?<br/><select name="q1"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+          <label>Já houve agressão física?<br/><select name="q2"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+          <label>Há ameaças recentes?<br/><select name="q3"><option value="nao">Não</option><option value="sim">Sim</option></select></label>
+          <button>Enviar</button>
+        </form>
+        <pre id="autoOut" class="mono"></pre>
+      </section>`;
+    }
+    function viewGuia(){
+      return `<section class="card"><h3>Guia de Medidas Protetivas</h3><p class="muted">Passos básicos, prazos, documentos e onde solicitar. Adapte ao seu estado.</p></section>`;
+    }
+    function viewConteudo(titulo, texto){
+      return `<section class="card"><h3>${titulo}</h3><p class="muted">${texto}</p></section>`;
+    }
+    function view404(){ return `<section class="card"><h3>Rota não encontrada</h3><p class="muted">Verifique o endereço.</p></section>`; }
+
+    // Handlers pós-render
+    function attachHandlers(){
+      // Painel
+      const btnSOS = $('#goSOS'); if(btnSOS) btnSOS.onclick = ()=> navigate('/Emergencia');
+      const btnDel = $('#goDelegacias'); if(btnDel) btnDel.onclick = ()=> location.hash = '/MapaApoio?filter=delegacias';
+
+      // SOS – gravação
+      const recToggle = $('#recToggle');
+      const recStop = $('#recStop');
+      const recDownload = $('#recDownload');
+      const player = $('#player');
+      if(recToggle){ recToggle.onclick = startRecording; }
+      if(recStop){ recStop.onclick = stopRecording; }
+
+      // SOS – denúncia silenciosa
+      const silent = $('#silentReport');
+      if(silent){ silent.onclick = doSilentReport; }
+
+      // Mapa – filtros e raio
+      const rSel = $('#radius'); if(rSel){ rSel.onchange = (e)=>{ state.map.radius = Number(e.target.value); render(); } }
+      $$('#app [data-filter]').forEach(chip=> chip.onclick = ()=>{ state.map.filter = chip.dataset.filter; render(); });
+      const viewAll = $('#viewAll'); if(viewAll){ viewAll.onclick = ()=>{ state.map.filter = 'todos'; render(); } }
+      $$('#app [data-save]').forEach(btn=> btn.onclick = ()=>{ const id = Number(btn.dataset.save); if(!state.savedPlaces.includes(id)){ state.savedPlaces.push(id); store.set('savedPlaces', state.savedPlaces); render(); } });
+      $$('#app [data-unsave]').forEach(btn=> btn.onclick = ()=>{ const id = Number(btn.dataset.unsave); state.savedPlaces = state.savedPlaces.filter(x=>x!==id); store.set('savedPlaces', state.savedPlaces); render(); });
+
+      // Perfil – salvar, exportar, excluir
+      const pfSalvar = $('#pfSalvar'); if(pfSalvar){ pfSalvar.onclick = ()=>{ state.profile = { nome:$('#pfNome').value, email:$('#pfEmail').value, telefone:$('#pfTel').value }; store.set('profile', state.profile); alert('Perfil salvo'); }; }
+      const pfExportar = $('#pfExportar'); if(pfExportar){ pfExportar.onclick = exportarDados; }
+      const pfExcluir = $('#pfExcluir'); if(pfExcluir){ pfExcluir.onclick = ()=>{ if(confirm('Confirmar exclusão da conta?')){ store.clear(); Object.assign(state, { contacts:[], savedPlaces:[], profile:{}, fontScale:1, theme:'escuro' }); alert('Conta excluída'); location.reload(); } }; }
+
+      // Perfil – uploads
+      const up = $('#upProvas'); if(up){ up.onchange = ()=>{ const nomes = [...up.files].map(f=> f.name); store.set('uploads', nomes); $('#listaProvas').textContent = 'Arquivos: ' + nomes.join(', '); } }
+
+      // Contatos de confiança
+      const ctAdd = $('#ctAdd'); if(ctAdd){ ctAdd.onclick = ()=>{ const nome=$('#ctNome').value.trim(); const tel=$('#ctTel').value.trim(); if(!nome||!tel) return; state.contacts.push({id:crypto.randomUUID(), nome, tel}); store.set('contacts', state.contacts); render(); }; }
+      const ctLista = $('#ctLista'); if(ctLista){
+        ctLista.innerHTML = (state.contacts.length? '<ul>'+ state.contacts.map(c=> `
+          <li class="row" style="justify-content:space-between">
+            <span>${c.nome} – ${c.tel}</span>
+            <button class="danger" data-delct="${c.id}">Remover</button>
+          </li>`).join('') + '</ul>' : '<p class="muted">Nenhum contato</p>');
+        $$('#app [data-delct]').forEach(b=> b.onclick = ()=>{ state.contacts = state.contacts.filter(x=>x.id!==b.dataset.delct); store.set('contacts', state.contacts); render(); });
+      }
+
+      // Preferências
+      const fontUp = $('#fontUp'); if(fontUp){ fontUp.onclick = ()=>{ state.fontScale = Math.min(1.6, +(state.fontScale+0.05).toFixed(2)); store.set('fontScale', state.fontScale); applyFont(); }; }
+      const fontDown = $('#fontDown'); if(fontDown){ fontDown.onclick = ()=>{ state.fontScale = Math.max(0.8, +(state.fontScale-0.05).toFixed(2)); store.set('fontScale', state.fontScale); applyFont(); }; }
+      const temaPadrao = $('#temaPadrao'); if(temaPadrao){ temaPadrao.onclick = ()=>{ state.theme='escuro'; store.set('theme', state.theme); applyTheme(); }; }
+      const temaClaro = $('#temaClaro'); if(temaClaro){ temaClaro.onclick = ()=>{ state.theme='claro'; store.set('theme', state.theme); applyTheme(); }; }
+      const selLang = $('#selLang'); if(selLang){ selLang.onchange = ()=>{ state.lang = selLang.value; store.set('lang', state.lang); alert('Idioma salvo'); }; }
+      $$('#app [data-speed]').forEach(b=> b.onclick = ()=>{ const s = parseFloat(b.dataset.speed); $$('audio,video').forEach(m=> m.playbackRate = s); alert('Velocidade ajustada para '+s+'x'); });
+
+      // Autoavaliação
+      const autoForm = $('#autoForm'); if(autoForm){ autoForm.onsubmit = (e)=>{ e.preventDefault(); const data = Object.fromEntries(new FormData(autoForm).entries()); const score = ['q1','q2','q3'].map(k=> data[k]==='sim'?1:0).reduce((a,b)=>a+b,0); $('#autoOut').textContent = (score>=2? 'Risco alto. Busque ajuda imediata.' : score===1? 'Risco moderado. Procure orientação.' : 'Risco baixo. Mantenha atenção.'); } }
+    }
+
+    // Gravação – MediaRecorder
+    async function startRecording(){
+      try{
+        const stream = await navigator.mediaDevices.getUserMedia({ audio:true });
+        state.media.chunks = [];
+        state.media.recorder = new MediaRecorder(stream);
+        state.media.recorder.ondataavailable = (e)=> state.media.chunks.push(e.data);
+        state.media.recorder.onstop = ()=>{
+          const blob = new Blob(state.media.chunks, { type:'audio/webm' });
+          const url = URL.createObjectURL(blob);
+          const a = $('#recDownload'); const audio = $('#player');
+          a.classList.remove('hidden'); a.href = url; a.download = 'gravacao.webm';
+          audio.classList.remove('hidden'); audio.src = url; audio.playbackRate = 1;
+        };
+        state.media.recorder.start();
+        alert('Gravação iniciada');
+      }catch(err){ alert('Microfone indisponível'); }
+    }
+    function stopRecording(){
+      if(state.media.recorder && state.media.recorder.state !== 'inactive'){
+        state.media.recorder.stop();
+        alert('Gravação encerrada');
+      }
+    }
+
+    // Denúncia silenciosa – geolocalização + texto padrão
+    function doSilentReport(){
+      const out = $('#silentResult');
+      out.textContent = 'Coletando localização...';
+      if(!navigator.geolocation){ out.textContent = 'Geolocalização indisponível.'; return; }
+      navigator.geolocation.getCurrentPosition((pos)=>{
+        const { latitude, longitude } = pos.coords;
+        const msg = `Denúncia silenciosa\nLat: ${latitude.toFixed(5)}\nLng: ${longitude.toFixed(5)}\nStatus: preciso de ajuda.`;
+        out.textContent = msg;
+        // Aqui você pode integrar com uma API própria de denúncia
+      }, ()=>{ out.textContent = 'Não foi possível obter a localização.'; }, { enableHighAccuracy:true, timeout:8000 });
+    }
+
+    // Exportação de dados locais
+    function exportarDados(){
+      const blob = new Blob([store.export()], { type:'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = 'dados_rede_apoio.json'; a.click(); URL.revokeObjectURL(url);
+    }
+  </script>
+</body>
+</html>
